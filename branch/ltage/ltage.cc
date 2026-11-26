@@ -263,10 +263,10 @@ void ltage::update_loop(uint64_t pc, bool taken) {
                 entry.confidence = 1;
             } else if (entry.past_iteration_count == entry.current_iteration_count) {
                 // Same iteration count as before
-                entry.confidence = std::min(3, entry.confidence + 1);
+                entry.confidence = static_cast<int8_t>(std::min(3, entry.confidence + 1));
             } else {
                 // Different iteration count - not a regular loop
-                entry.confidence = std::max(0, entry.confidence - 1);
+                entry.confidence = static_cast<int8_t>(std::max(0, entry.confidence - 1));
                 if (entry.confidence == 0) {
                     entry.past_iteration_count = 0;
                 }
@@ -287,7 +287,6 @@ int ltage::find_loop_entry(uint64_t pc) {
     int best_set = -1;
     int best_way = -1;
     uint8_t max_age = 0;
-    bool found_free = false;
     
     for (int set = 0; set < (int)loop_table.size(); set++) {
         for (int way = 0; way < cfg.loop_associativity; way++) {
@@ -343,7 +342,7 @@ void ltage::update_loop_age(int entry_idx, bool used, bool valid) {
     
     if (used && valid) {
         // Entry was used and provided valid prediction
-        entry.age = std::min(255, entry.age + 1);
+        entry.age = static_cast<uint8_t>(std::min(255, entry.age + 1));
     } else {
         // Entry was a possible replacement target or not valid
         if (entry.age > 0) entry.age--;
@@ -697,13 +696,13 @@ void ltage::print_stats() {
     if (predictions > 0) {
         std::cout << "Tag hits: " << tag_hits << " (" 
                   << std::fixed << std::setprecision(1)
-                  << (tag_hits * 100.0 / predictions) << "%)" << std::endl;
+                  << (static_cast<double>(tag_hits) * 100.0 / static_cast<double>(predictions)) << "%)" << std::endl;
         std::cout << "Base used: " << base_used << " (" 
                   << std::fixed << std::setprecision(1)
-                  << (base_used * 100.0 / predictions) << "%)" << std::endl;
+                  << (static_cast<double>(base_used) * 100.0 / static_cast<double>(predictions)) << "%)" << std::endl;
         std::cout << "Loop predictions: " << loop_predictions << " (" 
                   << std::fixed << std::setprecision(1)
-                  << (loop_predictions * 100.0 / predictions) << "%)" << std::endl;
+                  << (static_cast<double>(loop_predictions) * 100.0 / static_cast<double>(predictions)) << "%)" << std::endl;
     }
     std::cout << "Allocations: " << allocations << std::endl;
     std::cout << "USE_ALT_ON_NA: " << (int)use_alt_on_na_counter << std::endl;

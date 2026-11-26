@@ -124,7 +124,7 @@ private:
     uint8_t get_pseudo_random();
     
     // Helper functions - Loop predictor
-    bool detect_loop(uint64_t pc, bool taken);
+    void detect_loop(uint64_t pc, bool taken);
     bool predict_loop(uint64_t pc);
     void update_loop(uint64_t pc, bool taken);
     int find_loop_entry(uint64_t pc);
